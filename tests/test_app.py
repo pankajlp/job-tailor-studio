@@ -66,6 +66,18 @@ class ApiTests(unittest.TestCase):
         r = self.client.post("/api/tailor", json={})
         self.assertEqual(r.status_code, 403)
 
+    def test_template_assets_work_in_server_and_file_preview(self):
+        r = self.client.get("/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(b'../static/styles.css', r.data)
+        self.assertIn(b'../static/app.js', r.data)
+        self.assertNotIn(b"url_for('static'", r.data)
+
+    def test_state_includes_recent_projects(self):
+        r = self.client.get("/api/state")
+        self.assertEqual(r.status_code, 200)
+        self.assertIsInstance(r.json["recent"], list)
+
     def test_upload_and_tailor_flow(self):
         r = self.post("/api/resume", data={"resume": (io.BytesIO(SAMPLE_RESUME.encode()), "resume.txt")}, content_type="multipart/form-data")
         self.assertEqual(r.status_code, 200)
