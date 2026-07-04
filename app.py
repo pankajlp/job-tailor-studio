@@ -47,7 +47,9 @@ def home():
 
 @app.get("/api/state")
 def state():
-    return jsonify({"ok": True, "gmail_configured": gmail_service.available(), "gmail_connected": gmail_service.connected()})
+    recent = [dict(x) for x in store.recent_projects()]
+    return jsonify({"ok": True, "gmail_configured": gmail_service.available(),
+                    "gmail_connected": gmail_service.connected(), "recent": recent})
 
 
 @app.post("/api/resume")
