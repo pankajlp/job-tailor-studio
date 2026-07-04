@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf }}"><title>Job Tailor Studio</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='polish.css') }}"></head>
+<body>
+<header class="topbar"><div class="brand"><span class="logo">JT</span><div><strong>Job Tailor Studio</strong><small>Truthful, targeted applications</small></div></div><div class="privacy">Local-first · Gmail read-only · You review before applying</div></header>
+<main>
+  <section class="hero"><div><span class="eyebrow">APPLICATION WORKSPACE</span><h1>Turn one solid résumé into a sharper application.</h1><p>Upload your résumé, bring a job description from the web, pasted text, or a recruiter email, then generate a focused résumé and cover letter.</p></div><div class="hero-stat"><strong id="matchHero">—</strong><span>JD match</span></div></section>
+
+  <div id="notice" class="notice hidden" role="status"></div>
+  <section class="workspace">
+    <aside class="steps card">
+      <h2>Application brief</h2>
+      <div class="step active" data-step="1"><span>1</span><div><b>Source résumé</b><small>PDF, DOCX or TXT</small></div></div>
+      <div class="step" data-step="2"><span>2</span><div><b>Target role</b><small>Title, company and JD</small></div></div>
+      <div class="step" data-step="3"><span>3</span><div><b>Review & export</b><small>Résumé and cover letter</small></div></div>
+      <hr><h3>Recruiter inbox</h3><p class="muted">Optionally scan recent Gmail messages for invitations and job links.</p>
+      <div id="gmailState" class="gmail-state">Checking Gmail setup…</div>
+      <button id="gmailButton" class="button secondary" type="button">Connect Gmail</button>
+      <button id="scanButton" class="button secondary hidden" type="button">Scan recent invites</button>
+    </aside>
+
+    <section class="builder card">
+      <div class="section-head"><div><span class="eyebrow">STEP 1</span><h2>Upload your master résumé</h2></div><span id="resumeBadge" class="badge">Waiting</span></div>
+      <label id="dropzone" class="dropzone"><input id="resume" type="file" accept=".pdf,.docx,.txt"><span class="upload-icon">⇧</span><b>Drop your résumé here or choose a file</b><small>PDF, DOCX or TXT · maximum 10 MB</small></label>
+      <div id="resumeInfo" class="file-info hidden"></div>
+
+      <div class="divider"></div>
+      <div class="section-head"><div><span class="eyebrow">STEP 2</span><h2>Describe the opportunity</h2></div></div>
+      <div class="grid two"><label>Job title <input id="jobTitle" placeholder="e.g. Senior Data Analyst"></label><label>Company <input id="company" placeholder="e.g. Zalando"></label></div>
+      <label>Job posting URL <div class="input-action"><input id="jdUrl" type="url" placeholder="https://company.com/jobs/…"><button id="fetchButton" class="button compact" type="button">Import JD</button></div></label>
+      <div class="or"><span>or paste the job description</span></div>
+      <label>Job description <textarea id="jdText" rows="12" placeholder="Paste the complete responsibilities, requirements and preferred qualifications…"></textarea></label>
+      <div class="editor-foot"><span id="jdCount">0 characters</span><button id="tailorButton" class="button primary" type="button" disabled>Tailor application <span>→</span></button></div>
+    </section>
+
+    <aside class="results card">
+      <div class="section-head"><div><span class="eyebrow">STEP 3</span><h2>Review package</h2></div></div>
+      <div class="score-ring" id="scoreRing"><div><strong id="score">—</strong><small>match</small></div></div>
+      <div class="keyword-columns"><div><h3>Matched</h3><div id="matched" class="chips muted">Generate to analyze</div></div><div><h3>Consider adding</h3><div id="missing" class="chips muted">Only when truthful</div></div></div>
+      <div class="preview-tabs"><button class="tab active" data-target="summaryPreview">Résumé summary</button><button class="tab" data-target="coverPreview">Cover letter</button></div>
+      <pre id="summaryPreview" class="preview">Your tailored content will appear here.</pre><pre id="coverPreview" class="preview hidden"></pre>
+      <div id="downloads" class="downloads hidden"><a id="resumePdf" class="button primary">Résumé PDF</a><a id="resumeDocx" class="button secondary">Résumé DOCX</a><a id="coverPdf" class="button secondary">Cover PDF</a><a id="coverDocx" class="button secondary">Cover DOCX</a></div>
+    </aside>
+  </section>
+
+  {% if recent %}<section class="recent card"><h2>Recent workspaces</h2><div class="recent-grid">{% for p in recent %}<div><b>{{ p.job_title or 'Untitled role' }}</b><span>{{ p.company or p.resume_name }}</span><em>{{ p.match_score }}% match</em></div>{% endfor %}</div></section>{% endif %}
+</main>
+
+<dialog id="inboxDialog"><div class="dialog-head"><div><span class="eyebrow">GMAIL · READ ONLY</span><h2>Recent job messages</h2></div><button id="closeInbox" class="icon-button">×</button></div><p class="muted">Choose a message to copy its company, link and email body into the application brief. Nothing is sent or modified.</p><div id="inboxItems" class="inbox-items"></div></dialog>
+<script src="{{ url_for('static', filename='app.js') }}"></script></body></html>

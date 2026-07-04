@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+config/google_client_secret.json
+data/gmail_token.json
+data/app.db
+data/uploads/
+output/*
+!output/.gitkeep
+
